@@ -78,6 +78,12 @@ function run(mode: Mode = 'new') {
       if (typePick) typePick.value = res.strategy;
       if (focusPick) focusPick.value = res.angle?.id ?? '';
     }
+    if (res.refused) {
+      meta.textContent = res.warnings[0] ?? 'PromptForge does not expand requests like this.';
+      out.classList.remove('empty');
+      copy.disabled = false;
+      return;
+    }
     const kept = Math.round(res.validation.keywordRecall * 100);
     const focus = res.angle ? ` · focus: ${getAngle(res.angle.id)?.name}` : '';
     meta.textContent = `Rules-based, on this device · ${getStrategy(res.strategy).name}${focus} · ${res.kind === 'project' ? 'project' : res.intent} · ${kept}% of your key words kept${res.cleaned ? ' · spelling fixed' : ''}${mode === 'another' ? ` · version ${res.variant + 1}` : ''}`;
