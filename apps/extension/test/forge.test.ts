@@ -124,3 +124,15 @@ describe('another way never runs out', () => {
     expect(seen.size).toBe(13);
   });
 });
+
+describe('the background only accepts well-formed requests', () => {
+  it('rejects anything that is not a proper forge request', async () => {
+    const { isForgeRequest } = await import('../lib/messages.js');
+    const ok = { type: 'forge', text: 'write an email to my boss', url: 'https://chatgpt.com/' };
+    expect(isForgeRequest(ok)).toBe(true);
+    expect(isForgeRequest({ ...ok, strategy: 'cofounder', variant: 3 })).toBe(true);
+    for (const bad of [null, 'forge', { ...ok, type: 'status' }, { ...ok, text: '' }, { ...ok, text: 'x'.repeat(20_001) }, { ...ok, url: 'javascript:alert(1)' }, { ...ok, strategy: '__proto__' }, { ...ok, variant: -1 }, { ...ok, variant: 1.5 }]) {
+      expect(isForgeRequest(bad)).toBe(false);
+    }
+  });
+});

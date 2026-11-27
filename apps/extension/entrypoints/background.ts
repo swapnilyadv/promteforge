@@ -1,8 +1,9 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { forge, status } from '../lib/forge.js';
-import type { Message, PortIn, PortOut, Stage } from '../lib/messages.js';
+import type { Message, PortOut, Stage } from '../lib/messages.js';
 import { ensureOllamaAccess } from '../lib/ollama-origin.js';
+import { isForgeRequest } from '../lib/messages.js';
 import { loadSettings } from '../lib/settings.js';
 
 const SITE = 'https://promteforge-orpin.vercel.app';
@@ -33,8 +34,9 @@ export default defineBackground(() => {
     const abort = new AbortController();
     port.onDisconnect.addListener(() => abort.abort());
     port.onMessage.addListener((raw: unknown) => {
-      const req = raw as PortIn;
-      if (req.type !== 'forge') return;
+      // Only well-formed requests from our own content script: anything else is dropped.
+      if (!isForgeRequest(raw)) return;
+      const req = raw;
       void (async () => {
         const send = (m: PortOut) => {
           try {

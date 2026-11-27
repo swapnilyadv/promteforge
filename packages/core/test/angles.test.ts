@@ -61,3 +61,10 @@ describe('unlimited "Another way"', () => {
     expect(seen!.temperature).toBeGreaterThan(0.5);
   });
 });
+
+describe('input limits', () => {
+  it('refuses a message that is far too long, with a clear reason', async () => {
+    const { MAX_INPUT_CHARS } = await import('../src/index.js');
+    await expect(convert({ text: 'a '.repeat(MAX_INPUT_CHARS), target: 'chatgpt' })).rejects.toThrow(/too long/);
+  });
+});

@@ -1,4 +1,5 @@
 export * from './types.js';
+export { MAX_INPUT_CHARS } from './convert.js';
 export { convert, analyze, looksStructured, type Analysis } from './convert.js';
 export { normalize, detectLanguage, redactSecrets, restoreSecrets } from './normalize.js';
 export { detectTarget, isCodeTarget } from './target.js';
@@ -15,3 +16,4 @@ export { wordBudget, STYLE_BUDGET, countWords } from './budget.js';
 export { STRATEGIES, APP_DEFAULT_STRATEGY, requestKind, autoStrategy, type RequestKind, DEFAULT_STRATEGY, STYLE_FACTOR, getStrategy, nextStrategy, withOfflineApproach, type Strategy, type StrategyId } from './strategies.js';
 export { basicClean, cleanWithModel, acceptCleaned, stripRequestWrapper, hinglishToEnglish } from './clean.js';
 export { ANGLES, anglesFor, angleFor, getAngle, withAngle, type Angle } from './angles.js';
+export { harmfulRequest } from './safety.js';

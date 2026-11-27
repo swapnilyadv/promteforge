@@ -5,6 +5,10 @@ on:
     branches: [main, 's*-*']
   pull_request:
 
+# Read-only token: CI never needs to write to the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -30,6 +34,8 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      # Fail on any known high or critical vulnerability in a dependency.
+      - run: pnpm audit --audit-level=high
       - run: pnpm build
       - run: pnpm typecheck
       # Includes the offline eval regression test (intent, details kept, validators).

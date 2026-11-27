@@ -2,9 +2,10 @@
 const assert = require('node:assert');
 const vscode = require('vscode');
 
-async function forgeLine(text) {
+async function forgeLine(text, onOpened) {
   const doc = await vscode.workspace.openTextDocument({ content: text, language: 'markdown' });
   const editor = await vscode.window.showTextDocument(doc);
+  onOpened?.(doc);
   editor.selection = new vscode.Selection(0, 0, 0, doc.lineAt(0).text.length);
   await vscode.commands.executeCommand('promptforge.forgeSelection');
   return { doc, editor };
@@ -21,8 +22,11 @@ exports.run = async function run() {
   //    and the new prompt is left selected.
   const rough = process.env.PF_ROUGH;
   const edits = [];
-  const sub = vscode.workspace.onDidChangeTextDocument((e) => e.contentChanges.length && edits.push(e.contentChanges.length));
-  const { doc, editor } = await forgeLine(rough);
+  let sub;
+  // Count only edits to this document after it is open (newer VS Code also reports its initial content).
+  const { doc, editor } = await forgeLine(rough, (d) => {
+    sub = vscode.workspace.onDidChangeTextDocument((e) => e.document === d && e.contentChanges.length && edits.push(e.contentChanges.length));
+  });
   assert.match(doc.getText(), /^Prompt: Build My Own Clothing E-Commerce Application/);
   assert.strictEqual(editor.document.getText(editor.selection), doc.getText(), 'the new prompt is selected');
   assert.deepStrictEqual(edits, [1], 'one edit, one change');
@@ -35,7 +39,7 @@ exports.run = async function run() {
   // (Undo itself is VS Code's own Cmd+Z; its command needs a focused window, which a test window does not have.)
 
   // 4. Without Ollama the rules engine still writes the approach that fits: an expert brief for an email.
-  await vscode.workspace.getConfiguration('promptforge').update('ollamaUrl', 'http://127.0.0.1:9', vscode.ConfigurationTarget.Workspace);
+  await vscode.workspace.getConfiguration('promptforge').update('ollamaUrl', 'http://127.0.0.1:9', vscode.ConfigurationTarget.Global);
   const offline = await forgeLine('write email to my boss asking for 2 days leave next week');
   assert.match(offline.doc.getText(), /What Great Looks Like/);
   assert.match(offline.doc.getText(), /2 days leave next week/i);

@@ -95,7 +95,9 @@
         "promptforge.ollamaUrl": {
           "type": "string",
           "default": "http://localhost:11434",
-          "description": "Where Ollama is running."
+          "description": "Where Ollama is running. Only your own user settings can change this, never a project's settings, so a downloaded project cannot send your text elsewhere.",
+          "scope": "machine",
+          "pattern": "^https?://"
         },
         "promptforge.copyResult": {
           "type": "boolean",
@@ -118,9 +120,9 @@
   },
   "devDependencies": {
     "@types/vscode": "^1.90.0",
-    "@vscode/test-electron": "2.4.1",
-    "@vscode/vsce": "^3.0.0",
-    "esbuild": "^0.21.5"
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.12"
   },
   "icon": "media/icon.png"
 }

@@ -42,6 +42,8 @@ cp -R apps/extension/.output/chrome-mv3 "$STAGE/promptforge-extension"
 rm -f "$DL/promptforge-chrome.zip"
 (cd "$STAGE" && zip -qr "$DL/promptforge-chrome.zip" promptforge-extension -x '*.DS_Store')
 rm -rf "$STAGE"
+# Checksums, so anyone can verify a download: shasum -a 256 -c SHA256SUMS
+(cd "$DL" && shasum -a 256 promptforge-chrome.zip promptforge.vsix > SHA256SUMS)
 ls -lh "$DL" | awk 'NR>1 {print "   " $9 "  " $5}'
 
 step "5/5  Chrome / Brave / Edge extension and website"

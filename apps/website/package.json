@@ -13,7 +13,7 @@
     "@promptforge/core": "workspace:*"
   },
   "devDependencies": {
-    "esbuild": "^0.21.5",
+    "esbuild": "^0.25.12",
     "typescript": "^5.7.2"
   }
 }

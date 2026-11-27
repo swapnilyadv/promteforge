@@ -3,12 +3,23 @@ import { ANGLES, nextStrategy, STRATEGIES, type RequestKind, type StrategyId } f
 import { listOllamaModels } from '@promptforge/providers';
 import { forgeText, pickRange, STAGE_TEXT, type ForgeOutcome, type ForgeSettings } from './forge.js';
 
+/**
+ * Where to send text: only the user's own setting counts. A project's .vscode/settings.json is ignored, so opening
+ * someone else's repository can never redirect your selected text to their server.
+ */
+function ollamaUrl(c: vscode.WorkspaceConfiguration): string {
+  const fallback = 'http://localhost:11434';
+  const v = c.inspect<string>('ollamaUrl');
+  const url = v?.globalValue ?? fallback;
+  return /^https?:\/\/[^\s]+$/.test(url) ? url.replace(/\/+$/, '') : fallback;
+}
+
 function settings(): ForgeSettings {
   const c = vscode.workspace.getConfiguration('promptforge');
   return {
     model: c.get<string>('model', ''),
     style: c.get<ForgeSettings['style']>('style', 'balanced'),
-    ollamaUrl: c.get<string>('ollamaUrl', 'http://localhost:11434'),
+    ollamaUrl: ollamaUrl(c),
   };
 }
 

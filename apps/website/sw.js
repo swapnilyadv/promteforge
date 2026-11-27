@@ -1,7 +1,7 @@
 // Offline support for the installed app: the app shell is cached on first visit, so the converter opens
 // even without a connection. The converter itself runs on the device, so it needs no network once cached.
-const CACHE = 'promptforge-app-v6';
-const SHELL = ['./app.html', './try.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'promptforge-app-v7';
+const SHELL = ['./app.html', './try.js', './app.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

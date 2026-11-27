@@ -63,7 +63,11 @@ function run(mode: Mode = 'new') {
       : { strategy: picked, variant, angle: focusPick?.value || undefined };
   const r = convert({ text, target: target.value as Target, style: 'balanced', ...opts });
   // convert() is async when a provider is passed; without one the result is synchronous.
-  void Promise.resolve(r).then((res) => {
+  void Promise.resolve(r).catch((err: unknown) => {
+    meta.textContent = err instanceof Error ? err.message : String(err);
+    return undefined;
+  }).then((res) => {
+    if (!res) return;
     last = res.prompt;
     kind = res.kind;
     strategy = res.strategy;

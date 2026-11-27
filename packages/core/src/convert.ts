@@ -9,6 +9,7 @@ import { getProfile, type ModelProfile } from './profiles/index.js';
 import { renderOffline } from './render-offline.js';
 import { projectNotes, renderRichOffline } from './rich-offline.js';
 import { angleFor, getAngle, withAngle } from './angles.js';
+import { harmfulRequest } from './safety.js';
 import { autoStrategy, getStrategy, requestKind, STYLE_FACTOR, withOfflineApproach } from './strategies.js';
 import { extractSlots, missingSlots } from './slots.js';
 import { detectTarget } from './target.js';
@@ -31,6 +32,9 @@ import { asTheUser, postprocess, validatePrompt } from './validate.js';
  * rules alone 154 right, model alone 150, rules + model-when-unsure 156 (and 83% vs 63% on the unseen batch).
  */
 export const INTENT_CONFIRM_BELOW = 0.8;
+
+/** Longest message PromptForge accepts. */
+export const MAX_INPUT_CHARS = 20_000;
 
 export interface Analysis {
   normalized: NormalizedInput;
@@ -150,6 +154,10 @@ async function runModel(
 export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
   const t0 = Date.now();
   if (!opts.text || !opts.text.trim()) throw new Error('convert: text is empty');
+  // A prompt is a message, not a book: a huge paste would hold a local model for many minutes.
+  if (opts.text.length > MAX_INPUT_CHARS) {
+    throw new Error(`Your message is too long (${opts.text.length.toLocaleString('en')} characters). Keep it under ${MAX_INPUT_CHARS.toLocaleString('en')}.`);
+  }
 
   // Fix spelling and grammar first, so the rest of the pipeline (and the prompt) works from clean text.
   // With a model it is a short correction call; without one, a light rules-based tidy.
@@ -220,6 +228,34 @@ export async function convert(opts: ConvertOptions): Promise<ConvertResult> {
       minRecall: richMode ? 0.6 : 1,
       allowedTerms: [opts.context?.languageId ?? '', ...(opts.context?.workspaceFiles ?? [])],
     });
+
+  // A clearly harmful request is handed back as written: PromptForge does not make it more effective.
+  const harm = harmfulRequest(working);
+  if (harm) {
+    return {
+      prompt: working,
+      original: opts.text,
+      target: a.target,
+      intent: a.intent,
+      intentConfidence: a.intentConfidence,
+      intentSource,
+      strategy: strategy.id,
+      variant,
+      kind,
+      cleaned,
+      style: a.style,
+      language: normalized.language,
+      mode: 'offline',
+      refused: harm,
+      changes: ['Left as written'],
+      placeholders: [],
+      warnings: [`PromptForge does not expand requests like this (${harm}), so your text was left as written.`],
+      validation: validateFor(working),
+      alreadyStructured: a.alreadyStructured,
+      repairs: 0,
+      ms: Date.now() - t0,
+    };
+  }
 
   // Without a model (and as the fallback when the model fails) the rules engine still writes the chosen approach
   // in full: a project gets the whole spec from built-in knowledge of that kind of product, a task gets the

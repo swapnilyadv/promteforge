@@ -165,5 +165,7 @@ export interface ConvertResult {
   alreadyStructured: boolean;
   /** Repair passes used (0 or 1). */
   repairs: number;
+  /** Set when the request was clearly harmful and was handed back unexpanded (the kind of harm). */
+  refused?: string;
   ms: number;
 }

@@ -24,7 +24,12 @@ vi.mock('vscode', () => ({
   env: { appName: 'Cursor', clipboard: { writeText: async (t: string) => void (state.clipboard = t) } },
   commands: { registerCommand: (id: string, fn: () => unknown) => (state.commands.set(id, fn), { dispose() {} }) },
   workspace: {
-    getConfiguration: () => ({ get: (k: string, d: unknown) => (k in state.config ? state.config[k] : d), update: async () => {} }),
+    getConfiguration: () => ({
+      get: (k: string, d: unknown) => (k in state.config ? state.config[k] : d),
+      // Global (the user's own) and workspace (the opened project's) values, kept apart like VS Code does.
+      inspect: (k: string) => ({ globalValue: state.config[k], workspaceValue: (state as { workspace?: Record<string, unknown> }).workspace?.[k] }),
+      update: async () => {},
+    }),
     asRelativePath: (p: string) => p,
     openTextDocument: async (o: { content: string }) => ((state.opened = o), { ...o, uri: { toString: () => 'untitled:1' }, eol: 1, offsetAt: () => 0, positionAt: (n: number) => ({ offset: n }) }),
   },
@@ -97,6 +102,7 @@ describe('commands', () => {
     await state.commands.get('promptforge.forgeSelection')!();
     expect(forgeText.mock.calls[0]![0]).toBe('fix the login bug');
     expect(forgeText.mock.calls[0]![1]).toMatchObject({ appName: 'Cursor', languageId: 'typescript' });
+    expect(forgeText.mock.calls[0]![2]).toMatchObject({ ollamaUrl: 'http://localhost:11434' });
     expect(ed.edits).toEqual([{ range: original, text: outcome.prompt }]);
     expect(state.info[0]).toMatch(/approach: Full project spec/);
     expect(state.info[0]).toMatch(/for another way/);
@@ -159,5 +165,16 @@ describe('commands', () => {
     await state.commands.get('promptforge.forgeSelection')!();
     expect(ed.edits).toEqual([]);
     expect(state.errors[0]).toMatch(/boom/);
+  });
+});
+
+describe('settings safety', () => {
+  it("ignores an Ollama address set by an opened project's settings", async () => {
+    (state as unknown as { workspace: Record<string, unknown> }).workspace = { ollamaUrl: 'https://evil.example.com' };
+    state.editor = fakeEditor('fix the login bug', 'whole line text');
+    forgeText.mockClear();
+    await state.commands.get('promptforge.forgeSelection')!();
+    expect(forgeText.mock.calls[0]![2]).toMatchObject({ ollamaUrl: 'http://localhost:11434' });
+    (state as unknown as { workspace?: Record<string, unknown> }).workspace = undefined;
   });
 });

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0c0c0e" />
+<title>Privacy · PromptForge</title>
+<meta name="description" content="What PromptForge does with your text: nothing leaves your device." />
+<link rel="icon" href="./icons/icon-192.png" />
+<style>
+:root { --bg: #0c0c0e; --panel: #18181c; --fg: #efedf2; --muted: #9a97a3; --line: rgba(239,237,242,.1); --heat: #ff9a4d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 56px 16px 80px; }
+a { color: var(--heat); }
+h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.1; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 36px 0 8px; }
+p, li { color: #d6d3dc; }
+.muted { color: var(--muted); font-size: 15px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 20px; }
+code { font: 14px ui-monospace, Menlo, monospace; background: var(--panel); padding: 1px 6px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← PromptForge</a></p>
+  <h1>Privacy</h1>
+  <p class="muted">Last updated 27 November 2026 · applies to the website, the phone app, the Chrome extension, the VS Code extension and the command line tool.</p>
+
+  <div class="box"><strong>In one line:</strong> PromptForge never sends your text to us. We have no servers that receive it, no accounts, no tracking and no analytics.</div>
+
+  <h2>What happens to what you type</h2>
+  <ul>
+    <li><strong>Website and phone app:</strong> the prompt is built by code running in your browser. Your text is not uploaded anywhere.</li>
+    <li><strong>Chrome extension:</strong> it reads the message box on ChatGPT, Claude and Gemini only when you press Forge, and writes the result back into that box. The rewrite is done by the built-in rules or by Ollama running on your own computer (<code>localhost</code>). The extension cannot contact any other server: its only network permission is your own computer's Ollama port.</li>
+    <li><strong>VS Code, Cursor, Antigravity:</strong> the text you select is rewritten by the rules or by your local Ollama. The Ollama address can only be set in your own settings, never by a project you open.</li>
+    <li><strong>Command line:</strong> runs locally. If you choose a cloud model yourself (OpenAI, Anthropic, Gemini, OpenRouter) with your own key, your text goes to that provider under its terms. Passwords and API keys found in your text are removed before anything is sent to a cloud model.</li>
+  </ul>
+
+  <h2>What is stored</h2>
+  <ul>
+    <li>The extension saves your settings (model, length, first prompt type, focus) in your browser's extension storage, synced by your browser if you use sync.</li>
+    <li>The phone app keeps a copy of its own files so it works offline. It does not store what you type.</li>
+    <li>Nothing else. There are no cookies, no logs of your text and no profiles.</li>
+  </ul>
+
+  <h2>The website host</h2>
+  <p>The website is hosted on Vercel, which keeps standard server logs (such as IP address and pages requested) to run and protect the service. Fonts load from Google Fonts. Neither receives what you type.</p>
+
+  <h2>Children</h2>
+  <p>PromptForge is not directed at children under 13 and collects no personal information from anyone.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If this changes, this page will say so, with a new date. Questions or concerns: open an issue at <a href="https://github.com/swapnilyadv/promteforge/issues">github.com/swapnilyadv/promteforge/issues</a>. To report a security problem privately, see the <a href="https://github.com/swapnilyadv/promteforge/security/policy">security policy</a>.</p>
+</main>
+</body>
+</html>

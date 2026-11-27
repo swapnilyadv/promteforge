@@ -65,11 +65,12 @@ const server = await fakeOllama();
 const port = server.address().port;
 const scratch = mkdtempSync(join(tmpdir(), 'promptforge-vscode-'));
 const workspace = join(scratch, 'workspace');
+// The Ollama address is a machine setting (a project cannot change it), so it goes in the test profile's own
+// user settings. A project setting pointing elsewhere must be ignored: the suite checks that too.
 mkdirSync(join(workspace, '.vscode'), { recursive: true });
-writeFileSync(
-  join(workspace, '.vscode', 'settings.json'),
-  JSON.stringify({ 'promptforge.ollamaUrl': `http://127.0.0.1:${port}`, 'promptforge.copyResult': false }, null, 2),
-);
+writeFileSync(join(workspace, '.vscode', 'settings.json'), JSON.stringify({ 'promptforge.ollamaUrl': 'http://127.0.0.1:9', 'promptforge.copyResult': false }, null, 2));
+mkdirSync(join(scratch, 'user', 'User'), { recursive: true });
+writeFileSync(join(scratch, 'user', 'User', 'settings.json'), JSON.stringify({ 'promptforge.ollamaUrl': `http://127.0.0.1:${port}` }, null, 2));
 
 const MAC = '/Applications/Visual Studio Code.app/Contents/MacOS/Code';
 const vscodeExecutablePath = process.env.VSCODE_PATH ?? (existsSync(MAC) ? MAC : undefined);

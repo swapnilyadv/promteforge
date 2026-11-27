@@ -124,6 +124,10 @@ It builds and tests everything, repackages the editor extension and reinstalls i
 
 Model profiles live in `packages/core/src/profiles/index.ts`; intent templates in `packages/core/src/templates.ts`; the rewriting instructions in `packages/core/src/meta-prompt.ts`. Each has a version number so evals can compare changes.
 
+## Privacy and security
+
+Nothing you type is sent to PromptForge: there are no servers, accounts or analytics. The website runs in your browser; the extensions use built-in rules or Ollama on your own computer. See the [privacy policy](https://promteforge-orpin.vercel.app/privacy.html) and [SECURITY.md](SECURITY.md) (how it is protected, and how to report a problem). Downloads come with [SHA-256 checksums](https://promteforge-orpin.vercel.app/downloads/SHA256SUMS).
+
 ## License
 
 [MIT](LICENSE) © 2026 Swapnil Yadav. Use it, change it and share it; keep the copyright notice.
